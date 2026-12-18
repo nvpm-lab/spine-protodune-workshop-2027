@@ -4,51 +4,49 @@ This repository contains all necessary resources to participate in the 2026 SPIN
 
 ## Software environment
 
-For the workshop, we will use [this "Docker container"](https://hub.docker.com/layers/deeplearnphysics/larcv2/ub2204-cu121-torch251-larndsim/images/sha256-59d520c9e2a22b5a474daa8b91a01bf1fb6ef76a1047cbf57c2b09ddf82abe41).
+This material is written for **SPINE 1.5.x** and has been tested with **SPINE 1.5.8**. The simplest way to get a matching environment (SPINE, PyTorch, ROOT, LArCV, Jupyter) is the official SPINE container, `ghcr.io/deeplearnphysics/spine:1.5.8`.
 
 Some notes below:
 
 * The image is fairly large (multiple GBs). Please download in advance if you are using it locally. It can be used in both NVIDIA GPU and CPU running mode of our software.
-* Supported GPUs include those with NVIDIA Volta (e.g. V100), Turing (e.g. RTX 2080Ti), Ampere (e.g. A100, RTX 3080) and Hopper architectures (e.g. H200). If you want an older architectures to be supported, such as Pascal, please [contact Kazu](mailto:kterao@slac.stanford.edu).
-* We assume basic knowledge about _software container_, in particular `Docker`. If you are learning for the first time, we recommend to use/learn about `Apptainer` ([website](https://apptainer.org/docs/user/latest/)) instead of `Docker`.
-    * You can pull a apptainer image as follows
+* We assume basic knowledge about _software containers_. If you are learning for the first time, we recommend to use/learn about `Apptainer` ([website](https://apptainer.org/docs/user/latest/)) instead of `Docker`.
+
+With Apptainer:
 ```shell
-$ apptainer pull docker://deeplearnphysics/larcv2:ub2204-cu121-torch251-larndsim
-```https://hub.docker.com/layers/deeplearnphysics/larcv2/ub2204-cu121-torch251-larndsim/images/sha256-59d520c9e2a22b5a474daa8b91a01bf1fb6ef76a1047cbf57c2b09ddf82abe41
-You can now launch a shell inside the apptainer with
-```shell
-$ apptainer exec --bind /path/to/workshop/folder/ /path/to/container.sif bash
+$ apptainer pull spine_1.5.8.sif docker://ghcr.io/deeplearnphysics/spine:1.5.8
+$ apptainer exec --env PYTHONNOUSERSITE=1 --bind /path/to/workshop/folder/ spine_1.5.8.sif bash
 ```
-For nersc:
+At S3DF the image is already available as `/sdf/data/neutrino/images/spine_v1-5-8.sif`.
+
+With Docker:
 ```shell
-$ salloc --nodes 1 --qos shared_interactive --time 00:30:00 --constraint gpu --gpus 1 --account=m5252 --image=deeplearnphysics/larcv2:ub2204-cu121-torch251-larndsim shifter /bin/bash
+$ docker pull ghcr.io/deeplearnphysics/spine:1.5.8
+$ docker run -it ghcr.io/deeplearnphysics/spine:1.5.8 bash
 ```
+
+At NERSC:
+```shell
+$ shifterimg pull ghcr.io/deeplearnphysics/spine:1.5.8
+$ salloc --nodes 1 --qos shared_interactive --time 00:30:00 --constraint gpu --gpus 1 --account=m5252 --image=ghcr.io/deeplearnphysics/spine:1.5.8 shifter /bin/bash
+```
+
+> **Check which SPINE you are running.** A SPINE previously installed with `pip install --user` lives in `~/.local` and takes precedence over the one in the container. Run `python3 -c "import spine; print(spine.__version__, spine.__file__)"`; if it is not 1.5.x, set `PYTHONNOUSERSITE=1` (as in the Apptainer command above).
 
 ## Resources
 
-1. The *configuration files* are packages with this repository.
+1. The *configuration files* are packaged with this repository.
 
-2. You can find *data files* for the examples used in this workshop under:
-- NERSC
-```shell
-/global/cfs/cdirs/m5252/dune/spine/workshop/larcv/ # Example MPV/MPR LArCV files prior to reconstruction
-/global/cfs/cdirs/m5252/dune/spine/workshop/reco/  # Reconstructed HDF5 files
-```
-- Public
-  - [Small LArCV files](https://s3df.slac.stanford.edu/data/neutrino/spine/workshop/larcv/) (Day 1)
-    - [Generic](https://s3df.slac.stanford.edu/data/neutrino/spine/workshop/larcv/generic_small.root)
-    - [ND-LAr](https://s3df.slac.stanford.edu/data/neutrino/spine/workshop/larcv/nd-lar_small.root)
-    - [2x2](https://s3df.slac.stanford.edu/data/neutrino/spine/workshop/larcv/2x2_small.root)
-    - [FSD](https://s3df.slac.stanford.edu/data/neutrino/spine/workshop/larcv/fsd_small.root)
-    - [DUNE FD-HD 10kt-1x2x6](https://s3df.slac.stanford.edu/data/neutrino/spine/workshop/larcv/dune10kt-1x2x6_small.root)
-    - [ProtoDUNE-SP](https://s3df.slac.stanford.edu/data/neutrino/spine/workshop/larcv/protodune-sp_small.root)
-    - [ProtoDUNE-HD](https://s3df.slac.stanford.edu/data/neutrino/spine/workshop/larcv/protodune-hd_small.root)
-    - [ProtoDUNE-VD](https://s3df.slac.stanford.edu/data/neutrino/spine/workshop/larcv/protodune-vd_small.root)
-  - [Small corresponding reconstructed HDF5 files] TODO
-  - [Medium reconstructed HDF5 files] TODO
-  - [Physics datasets] TODO
+2. The *data files* are found automatically by the notebooks at NERSC and S3DF:
+    - NERSC: `/global/cfs/cdirs/m5252/dune/spine/workshop/{larcv,reco}/`
+    - S3DF: `/sdf/data/neutrino/public_html/spine/workshop/{larcv,reco}/`
 
-3. The *network model parameters* for the inference tutorial are stored in a public area and pulled on the fly by SPINE when not cached, nothing to do here anymore!
+   Anywhere else, download the files you need into a directory containing `larcv/` and `reco/` subdirectories and set `SPINE_WORKSHOP_DIR` to that directory. They are public:
+    - [Small LArCV files](https://s3df.slac.stanford.edu/data/neutrino/spine/workshop/larcv/): generic, ND-LAr, 2x2, FSD, DUNE FD-HD 10kt-1x2x6, ProtoDUNE-SP, ProtoDUNE-HD, ProtoDUNE-VD
+    - [Small reconstructed HDF5 files](https://s3df.slac.stanford.edu/data/neutrino/spine/workshop/reco/): generic, ND-LAr, 2x2, FSD, DUNE FD-HD 10kt-1x2x6, ProtoDUNE-VD
+
+   HDF5 files produced with older versions of SPINE generally cannot be read by 1.5.x.
+
+3. The *network weights* for the inference tutorial are at S3DF under `/sdf/data/neutrino/public_html/spine_workshop/weights/`. Anywhere else, download [generic_snapshot-4999.ckpt](https://s3df.slac.stanford.edu/data/neutrino/spine_workshop/weights/generic_snapshot-4999.ckpt) and set `SPINE_WORKSHOP_WEIGHTS` to its path.
 
 ## Jupyter notebooks
 
@@ -98,7 +96,8 @@ apptainer exec --bind /exp/dune/data/users \
                --bind ~ \
                --env "LD_PRELOAD=\"\"" \
                --env "LC_ALL=C.UTF-8" \
-               --nv /exp/sbnd/data/users/brindenc/containers/larcv2_ub2204-cuda121-torch251-larndsim.sif python -m ipykernel $@
+               --env "PYTHONNOUSERSITE=1" \
+               --nv /path/to/spine_1.5.8.sif python -m ipykernel $@
 
 conda deactivate
 ```
@@ -127,25 +126,6 @@ Most of the notebooks can be run strictly on CPU. The following notebooks will r
 For all other notebooks, you can run them locally, provided that you download:
 - Apptainer/docker container
 - Necessary data
-- [SPINE v0.9.4+](https://github.com/DeepLearnPhysics/spine)
-
-You can also pull the docker image using docker (easier on Mac and Windows) directly. First install the docker desktop client from [https://docs.docker.com/desktop/](https://docs.docker.com/desktop/).
-
-Once that is done and the client is running, simply do:
-```shell
-$ docker pull deeplearnphysics/larcv2:ub2204-cu121-torch251-larndsim
-```
-To see which images are present on your system, you can use docker images. It will look something like this:
-```shell
-$ docker images
-REPOSITORY                TAG                                      IMAGE ID       CREATED         SIZE
-deeplearnphysics/larcv2   ub22.04-cuda12.1-pytorch2.4.0-larndsim   e97e0c78dc4b   12 months ago   25GB
-```
-to run a shell in your image, simply do:
-```shell
-$ docker run -i -t e97e0c78dc4b bash
-```
-
-
+- [SPINE 1.5.x](https://github.com/DeepLearnPhysics/spine)
 
 * [Ask Francois](mailto:drielsma@slac.stanford.edu) for questions or a request for a separate tutorial if interested.
