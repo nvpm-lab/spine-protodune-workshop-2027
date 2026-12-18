@@ -13,4 +13,4 @@
 #SBATCH --mem=16g
 #SBATCH --time=0:10:00
 
-srun -n 1 shifter --image deeplearnphysics/larcv2:ub2204-cu121-torch251-larndsim bash -c "python3 /global/cfs/cdirs/m5252/software/spine/bin/run.py -c /global/cfs/cdirs/m5252/dune/spine/train/example/uresnet_val.yaml"
+srun -n 1 shifter --image ghcr.io/deeplearnphysics/spine:1.5.8 bash -c "spine -c /global/cfs/cdirs/m5252/dune/spine/train/example/uresnet_val.yaml"

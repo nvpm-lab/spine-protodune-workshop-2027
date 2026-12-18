@@ -1,7 +1,7 @@
 # Load HDF5 files
 io:
   reader:
-    name: hdf5
+    provider: hdf5
     file_keys: DATA_PATH
 
 # Geometry
